@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-saffron: #F26430;
+  --color-mango: #4CA339;
+  --color-sand: #FAF8F3;
+  --color-ink: #1A1510;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #FAF8F3;
+    color: #1A1510;
+  }
+}
+
+/* 3D Page Turning Animation for Vidhi Book */
+.book-flip-idle {
+  transform: rotateY(0deg) scale(1);
+  opacity: 1;
+}
+
+.book-flip-next {
+  transform-origin: left center;
+  transform: rotateY(-28deg) scale(0.97);
+  opacity: 0.72;
+}
+
+.book-flip-prev {
+  transform-origin: right center;
+  transform: rotateY(28deg) scale(0.97);
+  opacity: 0.72;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF8F3;
+}
+::-webkit-scrollbar-thumb {
+  background: #DDD4C3;
+  border-radius: 9999px;
+}
