@@ -87,6 +87,15 @@ export default function App() {
   );
 
   const [opsSummary, setOpsSummary] = useState<StartupOpsSummary | null>(null);
+  const [myOrderIds, setMyOrderIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('anushthan_my_order_ids');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
 
   useEffect(() => {
     const onPopState = () => setRoute(getInitialRoute());
@@ -219,7 +228,7 @@ export default function App() {
       rituals={rituals}
       items={items}
       sampleLists={sampleLists}
-      orders={opsSummary?.orders ?? []}
+      orders={(opsSummary?.orders ?? []).filter((o) => myOrderIds.includes(o.id))}
       pandits={opsSummary?.pandits ?? NEARBY_PANDITS}
       panditBookings={opsSummary?.panditBookings ?? []}
       activeRitualId={activeRitualId}
@@ -233,6 +242,15 @@ export default function App() {
       onQtyChange={handleQtyChange}
       onToggleAll={handleToggleAll}
       onOrderCreated={(newOrder) => {
+        setMyOrderIds((prev) => {
+          const next = [newOrder.id, ...prev.filter((id) => id !== newOrder.id)];
+          try {
+            localStorage.setItem('anushthan_my_order_ids', JSON.stringify(next));
+          } catch {
+            // ignore storage errors
+          }
+          return next;
+        });
         setOpsSummary((prev) =>
           prev ? { ...prev, orders: [newOrder, ...prev.orders] } : prev
         );
@@ -241,7 +259,6 @@ export default function App() {
       onPanditBooked={() => {
         void refreshFromSupabase();
       }}
-      onGoToFounder={() => navigateTo('founder')}
     />
   );
 }

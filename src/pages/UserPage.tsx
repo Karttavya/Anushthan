@@ -6,7 +6,6 @@ import {
   ChevronRight,
   ClipboardList,
   Flame,
-  LayoutDashboard,
   MapPin,
   Minus,
   Phone,
@@ -68,7 +67,6 @@ interface UserPageProps {
   onToggleAll: (enabled: boolean) => void;
   onOrderCreated: (order: OrderRecord) => void;
   onPanditBooked: () => void;
-  onGoToFounder: () => void;
 }
 
 type UserTab = 'poojas' | 'inventory' | 'pandits' | 'checkout' | 'pandit_ai' | 'vidhi' | 'orders';
@@ -120,7 +118,6 @@ export function UserPage({
   onToggleAll,
   onOrderCreated,
   onPanditBooked,
-  onGoToFounder,
 }: UserPageProps) {
   const t = UI_COPY[lang];
   const [tab, setTab] = useState<UserTab>('poojas');
@@ -345,16 +342,6 @@ export function UserPage({
                 </button>
               ))}
             </div>
-
-            <button
-              type="button"
-              onClick={onGoToFounder}
-              className="inline-flex items-center gap-1 rounded-full border border-[#E5DEC9] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#4C4338] hover:bg-[#EFE9DC] cursor-pointer"
-              title={t.founderLink}
-            >
-              <LayoutDashboard className="h-3.5 w-3.5 text-[#F26430]" />
-              <span className="hidden sm:inline">{t.founderLink}</span>
-            </button>
           </div>
         </div>
       </header>
@@ -768,28 +755,34 @@ export function UserPage({
         ) : tab === 'orders' ? (
           <div className="space-y-3">
             <h1 className="text-xl font-extrabold text-[#1A1510]">{t.myOrders}</h1>
-            {orders.map((order) => (
-              <div
-                key={order.id}
-                className="flex items-center justify-between rounded-3xl border border-[#E5DEC9] bg-white p-4 shadow-2xs"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-extrabold text-[#1A1510]">{order.id}</span>
-                    <span className="rounded-full bg-[#E8F8D8] px-2.5 py-0.5 text-[10px] font-extrabold text-[#255C1C]">
-                      {STAGE_SHORT[order.statusStage][lang]}
-                    </span>
-                  </div>
-                  <p className="text-sm font-bold text-[#1A1510]">
-                    {RITUAL_NAMES[order.poojaId]?.[lang] ?? order.poojaName}
-                  </p>
-                  <p className="text-xs font-semibold text-[#6E6456]">
-                    {order.items.length} {t.itemsCount} • {order.address}
-                  </p>
-                </div>
-                <span className="text-base font-extrabold text-[#1A1510]">₹{order.total}</span>
+            {orders.length === 0 ? (
+              <div className="rounded-3xl border border-[#E5DEC9] bg-white p-6 text-center text-xs font-bold text-[#6E6456]">
+                0 {t.myOrders}
               </div>
-            ))}
+            ) : (
+              orders.map((order) => (
+                <div
+                  key={order.id}
+                  className="flex items-center justify-between rounded-3xl border border-[#E5DEC9] bg-white p-4 shadow-2xs"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-extrabold text-[#1A1510]">{order.id}</span>
+                      <span className="rounded-full bg-[#E8F8D8] px-2.5 py-0.5 text-[10px] font-extrabold text-[#255C1C]">
+                        {STAGE_SHORT[order.statusStage][lang]}
+                      </span>
+                    </div>
+                    <p className="text-sm font-bold text-[#1A1510]">
+                      {RITUAL_NAMES[order.poojaId]?.[lang] ?? order.poojaName}
+                    </p>
+                    <p className="text-xs font-semibold text-[#6E6456]">
+                      {order.items.length} {t.itemsCount} • {order.address}
+                    </p>
+                  </div>
+                  <span className="text-base font-extrabold text-[#1A1510]">₹{order.total}</span>
+                </div>
+              ))
+            )}
           </div>
         ) : (
           /* DEFAULT HOME: SEARCH + 2x1 GRID (HAWAN KIT & PANDIT BOOKING) + 1*n 15 FESTIVAL COMBOS */

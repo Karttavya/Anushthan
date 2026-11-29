@@ -60,6 +60,12 @@
 - Added `<SupportBot />` (`src/components/SupportBot.tsx`) in the light-mode UI using the KB, supporting all 4 languages and deep-linking to festivals, items, nearby Pandits, Pandit AI, and Vidhi Book PDF.
 - Created this `AGENTS.md` for seamless agent handoff.
 
+### Prompt 7 — GitHub + Cloudflare Pages Deployment & User/Founder Separation
+- Deployed on Cloudflare Pages (`anushthan` → `https://anushthan-9x6.pages.dev`) auto-building from GitHub `Karttavya/Anushthan` (`main`, `npm run build` → `dist`).
+- Configured custom domain `anushthan.shop` + `www.anushthan.shop` via Cloudflare DNS Zone (`diva.ns.cloudflare.com`, `lamar.ns.cloudflare.com`).
+- Strictly separated `/` (Users only; removed `Founder Hub` button from `UserPage` and scoped `Orders` tab to `localStorage` `anushthan_my_order_ids`) from `/my` (Founder Command showing all DB orders).
+- Removed all hardcoded/demo orders (`INITIAL_ORDERS`, `SEED_ORDERS`); every order is persisted directly to Supabase `anushthan_orders` and errors surface if persistence fails.
+
 ---
 
 ## 2. Codebase & Architecture Map

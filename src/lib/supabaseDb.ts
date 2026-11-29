@@ -109,92 +109,7 @@ const INITIAL_VENDORS: VendorRecord[] = [
   },
 ];
 
-const INITIAL_ORDERS: OrderRecord[] = [
-  {
-    id: 'ANU-2026-1041',
-    createdAt: '2026-11-27T05:10:00.000Z',
-    customerName: 'Priya Mishra',
-    phone: '+91 98112 44021',
-    address: 'B-402, Indirapuram, Ghaziabad',
-    lat: 28.6419,
-    lng: 77.3714,
-    poojaId: 'chhath-pooja',
-    poojaName: 'Chhath Pooja (4-Day Arghya Kit)',
-    region: 'bihar_purvanchal',
-    bundleTier: 'sampoorna',
-    nityaSubscription: true,
-    items: [
-      {
-        itemId: 'chhath-soop-daura',
-        name: 'Handwoven Bamboo Soop, Daura & Thekua Pack',
-        qty: 1,
-        unit: '2 soop + 1 daura + mix',
-        price: 390,
-        costPrice: 185,
-        freshnessTier: 'dry_core',
-        isPrivateLabel: true,
-      },
-      {
-        itemId: 'cow-ghee-a2',
-        name: 'Vedic A2 Bilona Cow Ghee',
-        qty: 1,
-        unit: '200ml jar',
-        price: 265,
-        costPrice: 145,
-        freshnessTier: 'dry_core',
-        isPrivateLabel: true,
-      },
-    ],
-    subtotal: 655,
-    deliveryFee: 0,
-    subscriptionDiscount: 65,
-    total: 590,
-    grossMarginPct: 49.5,
-    statusStage: 'dairy_injected',
-  },
-  {
-    id: 'ANU-2026-1042',
-    createdAt: '2026-11-27T05:35:00.000Z',
-    customerName: 'Rohan Deshmukh',
-    phone: '+91 98204 71290',
-    address: '14, Kothrud, Pune',
-    lat: 18.5074,
-    lng: 73.8077,
-    poojaId: 'ganesh-chaturthi',
-    poojaName: 'Ganesh Sthapana & Archana',
-    region: 'maharashtra',
-    bundleTier: 'yajman',
-    nityaSubscription: false,
-    items: [
-      {
-        itemId: 'doobi-durva-21',
-        name: 'Fresh Green Doobi / Durva (21-Blade Tied)',
-        qty: 1,
-        unit: '21-blade bundle',
-        price: 25,
-        costPrice: 8,
-        freshnessTier: 'mandi_fresh',
-        isPrivateLabel: false,
-      },
-      {
-        itemId: 'brass-pancharti-thali',
-        name: 'Moradabad Pure Brass Pancharti & Bell',
-        qty: 1,
-        unit: 'heirloom set',
-        price: 490,
-        costPrice: 230,
-        freshnessTier: 'dry_core',
-        isPrivateLabel: true,
-      },
-    ],
-    subtotal: 515,
-    deliveryFee: 0,
-    subscriptionDiscount: 0,
-    total: 515,
-    grossMarginPct: 53.8,
-    statusStage: 'out_for_muhurat',
-  },
-];
+const INITIAL_ORDERS: OrderRecord[] = [];
 
 function buildInitialStock(): StockRecord[] {
   const warehouseByTier: Record<StockRecord['freshnessTier'], string> = {
@@ -323,36 +238,9 @@ async function ensureSeededInSupabase(): Promise<{ ok: boolean; needsSchema: boo
         { onConflict: 'id' }
       );
     }
-
-    const orderProbe = await supabase.from('anushthan_orders').select('id').limit(1);
-    if (!orderProbe.error && (orderProbe.data ?? []).length === 0) {
-      await supabase.from('anushthan_orders').upsert(
-        INITIAL_ORDERS.map((o) => ({
-          id: o.id,
-          created_at: o.createdAt,
-          customer_name: o.customerName,
-          phone: o.phone,
-          address: o.address,
-          lat: o.lat ?? null,
-          lng: o.lng ?? null,
-          pooja_id: o.poojaId,
-          pooja_name: o.poojaName,
-          region: o.region,
-          bundle_tier: o.bundleTier,
-          nitya_subscription: o.nityaSubscription,
-          items: o.items,
-          subtotal: o.subtotal,
-          delivery_fee: o.deliveryFee,
-          subscription_discount: o.subscriptionDiscount,
-          total: o.total,
-          gross_margin_pct: o.grossMarginPct,
-          status_stage: o.statusStage,
-        })),
-        { onConflict: 'id' }
-      );
-    }
   }
 
+  // Orders are never seeded with demo rows — all orders come from real checkouts.
   return { ok: true, needsSchema: false };
 }
 
@@ -444,9 +332,9 @@ function buildSummaryObject(params: {
       { day: 'Sat', revenue: 34200, cogs: 15800, orders: 41 },
       {
         day: 'Today',
-        revenue: Math.max(12500, totalRevenue + 9800),
-        cogs: Math.max(5800, totalCost + 4600),
-        orders: orders.length + 12,
+        revenue: totalRevenue,
+        cogs: totalCost,
+        orders: orders.length,
       },
     ],
     upcomingFestivals: [
@@ -627,7 +515,7 @@ export async function createOrderInSupabase(order: OrderRecord): Promise<{ order
   });
 
   if (error) {
-    return { order, persisted: false };
+    throw new Error(`Unable to save order to Supabase: ${error.message}`);
   }
 
   for (const line of order.items) {
@@ -688,7 +576,10 @@ export async function createPanditBookingInSupabase(booking: PanditBooking): Pro
     dakshina: booking.dakshina,
     status: booking.status,
   });
-  return !error;
+  if (error) {
+    throw new Error(`Unable to save pandit booking to Supabase: ${error.message}`);
+  }
+  return true;
 }
 
 export async function advanceB2BStatusInSupabase(id: string, current: B2BBulkRecord['status']): Promise<void> {
